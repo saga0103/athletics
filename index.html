@@ -1,0 +1,71 @@
+<h2>Pendaftaran</h2>
+
+<input id="kod" placeholder="Kod Acara">
+<input id="nama" placeholder="Nama">
+
+<select id="rumah">
+<option>LAKSAMANA</option>
+<option>SYAHBANDAR</option>
+<option>TEMENGGUNG</option>
+<option>BENDAHARA</option>
+</select>
+
+<button onclick="daftar()">Daftar</button>
+
+<hr>
+
+<h2>Dashboard</h2>
+<table id="tbl"></table>
+
+<hr>
+
+<h2>Generate PDF Acara</h2>
+<input id="kodpdf" placeholder="Kod Acara">
+<button onclick="genPDF()">Generate</button>
+
+<script>
+function daftar(){
+  let d={
+    kod:kod.value,
+    nama:nama.value,
+    kategori:"",
+    acara:"",
+    lorong:"",
+    rumah:rumah.value
+  };
+
+  google.script.run.tambah(d);
+}
+
+function load(){
+  google.script.run.withSuccessHandler(show).getAll();
+}
+
+function show(data){
+  let h="<tr><th>Kod</th><th>Nama</th><th>Rumah</th><th>Keputusan</th></tr>";
+
+  data.forEach(r=>{
+    h+=`
+    <tr>
+      <td>${r[1]}</td>
+      <td>${r[2]}</td>
+      <td>${r[7]}</td>
+      <td><input onchange="save('${r[0]}',this.value)"></td>
+    </tr>`;
+  });
+
+  tbl.innerHTML=h;
+}
+
+function save(id,val){
+  google.script.run.saveResult(id,val);
+}
+
+function genPDF(){
+  google.script.run.withSuccessHandler(url=>{
+    window.open(url);
+  }).generatePDFByAcara(kodpdf.value);
+}
+
+load();
+</script>
